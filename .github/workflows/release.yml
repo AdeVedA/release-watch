@@ -81,6 +81,11 @@ jobs:
             exit 1
           fi
 
+      # Le fichier de version est ecrit a la racine et non dans `build/` : c'est le workpath de
+      # `--clean` de l'etape suivante, un repertoire que la construction peut effacer.
+      - name: Fabriquer le fichier de version Windows de l'executable
+        run: uv run --frozen python tools/make_version_file.py --out version_file.txt
+
       # --onedir (jamais --onefile) : les DLL Qt restent des fichiers separes et remplaçables,
       # ce que demande la LGPL. --windowed : pas de fenetre de console derriere l'application.
       # --add-data : les quatre dossiers que le programme lit, et que `paths.py` sait retrouver
@@ -95,6 +100,7 @@ jobs:
           --noconfirm --clean --onedir --windowed
           --name ${{ env.APP_SLUG }}
           --icon assets/release_watch.ico
+          --version-file version_file.txt
           --distpath dist --workpath build
           --add-data "resources;resources"
           --add-data "assets;assets"

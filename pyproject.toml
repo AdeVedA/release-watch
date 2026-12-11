@@ -1,6 +1,6 @@
 [project]
 name = "release-watch"
-version = "0.3.0"
+version = "0.4.0"
 description = "Interface graphique locale qui surveille les releases des dépôts GitHub choisis : bandeaux par dépôt, deux colonnes de versions, filtres de tags et d'assets, version locale désignée à la main."
 readme = "readme.md"
 license = "MIT"
@@ -11,7 +11,7 @@ dependencies = [
     # pyside6-pdf et pyside6-webengine. QtWebEngine et QtPdf sont sous GPL (pas LGPL) et
     # embarquent les DLL ffmpeg (avcodec/avformat/avutil). L'application n'importe que
     # QtCore, QtGui et QtWidgets : rien de GPL ne doit se retrouver dans un livrable.
-    "pyside6-essentials>=6.12.0",
+    "pyside6-essentials==6.12.0",
     "requests>=2.34.2",
 ]
 

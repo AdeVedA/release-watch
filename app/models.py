@@ -758,8 +758,14 @@ class Repo:
 
     @property
     def rejected_candidates(self) -> list[ReleaseInfo]:
-        """Tous les tags candidats à la colonne de droite, avant le cap affiché."""
-        return [*self.stale_releases, *self.other_releases]
+        """Tous les tags candidats à la colonne de droite, avant le cap affiché.
+
+        Les refusés par le motif ou l'exclusion passent d'abord : ce sont des lignes que
+        l'utilisateur écarte volontairement de sa référence (une ligne de développement
+        parallèle, par exemple), pas de simples versions dépassées. Les autorisés au-delà
+        du cap ne complètent la droite que s'il reste de la place.
+        """
+        return [*self.other_releases, *self.stale_releases]
 
     @property
     def rejected_releases(self) -> list[ReleaseInfo]:

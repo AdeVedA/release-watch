@@ -115,10 +115,34 @@ def test_colonne_droite_bornee_par_le_choix_rejetees() -> None:
         releases=[*autorises, *hors_motif],
     )
     assert [item.tag for item in probe.matching_releases] == ["v1.7.0"]
-    assert [item.tag for item in probe.rejected_releases] == ["v1.6.0", "v1.5.0"]
-    # Obsoletes et hors motif concourent, puis la colonne se tronque sur son propre reglage.
-    assert len(probe.rejected_candidates) == 2 * probe.max_rejected_versions
+    # Les refuses par le motif passent d'abord dans la droite, les obsoletes ne la remplissent
+    # que s'il reste de la place : la colonne se tronque sur son propre reglage.
+    assert [item.tag for item in probe.rejected_candidates] == ["2.3.0", "2.2.0", "v1.6.0", "v1.5.0"]
+    assert [item.tag for item in probe.rejected_releases] == ["2.3.0", "2.2.0"]
     assert len(probe.rejected_candidates) > len(probe.rejected_releases)
+
+
+def test_ligne_de_reference_separee_de_la_ligne_de_dev() -> None:
+    """Une ligne de dev plus recente par date ne vole pas la reference a la ligne stabile."""
+    probe = repo_sonde(
+        tag_pattern="v0.102*",
+        tag_exclude="v0.103*",
+        max_versions=1,
+        max_rejected_versions=5,
+        local_version="v0.102.3290",
+        releases=[
+            ReleaseInfo(tag="v0.102.3290", published_at="2026-06-10T09:00:00Z"),
+            ReleaseInfo(tag="v0.102.3289", published_at="2026-05-01T09:00:00Z"),
+            ReleaseInfo(tag="v0.103.3135", published_at="2026-07-01T09:00:00Z"),
+            ReleaseInfo(tag="v0.103.3134", published_at="2026-06-20T09:00:00Z"),
+        ],
+        last_fetch_at="2026-07-02T00:00:00+00:00",
+        last_fetch_ok=True,
+    )
+    assert [item.tag for item in probe.matching_releases] == ["v0.102.3290"]
+    assert [item.tag for item in probe.rejected_releases][:2] == ["v0.103.3135", "v0.103.3134"]
+    assert probe.latest is not None and probe.latest.tag == "v0.102.3290"
+    assert probe.status is Status.UP_TO_DATE
 
 
 def test_colonnes_jamais_plus_grosses_que_le_cap() -> None:
